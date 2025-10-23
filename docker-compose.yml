@@ -3,12 +3,17 @@
 name: kanboard
 services:
   app:
-    image: ${KANBOARD_IMAGE:-kanboard/kanboard:latest}
+    build:
+      context: .             
+      dockerfile: Dockerfile
+      args:
+        VERSION: "1.2.3"
+    image: kanboard-custom:latest
     container_name: kanboard
     restart: always
     ports:
-     - "80:80"
-     - "443:443"
+     - "8005:80"
+    #  - "443:443"
     volumes:
      - data:/var/www/app/data
      - plugins:/var/www/app/plugins
@@ -18,6 +23,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
   db:
     image: mariadb:lts
     command: --default-authentication-plugin=mysql_native_password
@@ -34,6 +40,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
 volumes:
   data:
     driver: local
